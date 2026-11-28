@@ -10,6 +10,7 @@ const assistantRoutes = require('./routes/assistantRoutes');
 const learningRoutes = require('./routes/learningRoutes');
 const mockTestRoutes = require('./routes/mockTestRoutes');
 const coachingRoutes = require('./routes/coachingRoutes');
+const supportRoutes = require('./routes/supportRoutes');
 const errorHandler = require('./middleware/errorHandler');
 const { isConfigured, supabase } = require('./config/database');
 
@@ -51,6 +52,7 @@ app.use('/api/assistant', assistantRoutes);
 app.use('/api/learning', learningRoutes);
 app.use('/api/mock-tests', mockTestRoutes);
 app.use('/api/coaching', coachingRoutes);
+app.use('/api/support', supportRoutes);
 
 // 404 Route handler
 app.use((req, res) => {

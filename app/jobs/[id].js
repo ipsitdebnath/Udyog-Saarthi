@@ -491,6 +491,31 @@ export default function JobDetailsScreen() {
           )}
         </Card>
 
+        {/* Workplace Support & Accommodation Shortcut */}
+        <Card style={[styles.sectionCard, styles.accommodationCard]}>
+          <View style={styles.sectionHeader}>
+            <ShieldCheck size={18} color="#0D9488" />
+            <Text style={[styles.sectionTitle, { fontSize: 16 * fontScale, color: '#0F766E' }]}>
+              Workplace Accommodations (RPwD Act)
+            </Text>
+          </View>
+          <Text style={[styles.bodyText, { fontSize: 13 * fontScale, color: '#134E4A', marginBottom: Spacing.sm }]}>
+            Need assistive technology, barrier-free access, or scheduling support for this position at {job.organization}?
+          </Text>
+          <TouchableOpacity
+            style={styles.accommodationBtn}
+            onPress={() =>
+              router.push(
+                `/support/request?jobId=${job.id}&jobTitle=${encodeURIComponent(job.title)}&employer=${encodeURIComponent(job.organization)}`
+              )
+            }
+            accessibilityRole="button"
+            accessibilityLabel={`Request workplace accommodation for ${job.title}`}
+          >
+            <Text style={styles.accommodationBtnText}>Request Accommodation for this Job</Text>
+          </TouchableOpacity>
+        </Card>
+
         {/* Job Description */}
         <Card style={styles.sectionCard}>
           <View style={styles.sectionHeader}>
@@ -1287,5 +1312,21 @@ const styles = StyleSheet.create({
     fontSize: 13,
     color: '#64748B',
     textAlign: 'center',
+  },
+  accommodationCard: {
+    backgroundColor: '#F0FDFA',
+    borderColor: '#99F6E4',
+  },
+  accommodationBtn: {
+    backgroundColor: '#0D9488',
+    paddingVertical: 10,
+    borderRadius: BorderRadius.md,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  accommodationBtnText: {
+    color: '#FFFFFF',
+    fontWeight: '700',
+    fontSize: 13,
   },
 });
