@@ -7,6 +7,8 @@ const AccessibilityContext = createContext({
   fontScale: 1,
   highContrast: false,
   soundAssistance: false,
+  speechRate: 1.0,
+  setSpeechRate: () => {},
   increaseFontSize: () => {},
   decreaseFontSize: () => {},
   toggleHighContrast: () => {},
@@ -21,6 +23,7 @@ export const AccessibilityProvider = ({ children }) => {
   const [fontScale, setFontScale] = useState(1);
   const [highContrast, setHighContrast] = useState(false);
   const [soundAssistance, setSoundAssistance] = useState(false);
+  const [speechRate, setSpeechRateState] = useState(1.0);
 
   // Restore saved accessibility settings
   useEffect(() => {
@@ -31,6 +34,7 @@ export const AccessibilityProvider = ({ children }) => {
           if (typeof saved.fontScale === 'number') setFontScale(saved.fontScale);
           if (typeof saved.highContrast === 'boolean') setHighContrast(saved.highContrast);
           if (typeof saved.soundAssistance === 'boolean') setSoundAssistance(saved.soundAssistance);
+          if (typeof saved.speechRate === 'number') setSpeechRateState(saved.speechRate);
         }
       } catch (err) {
         console.warn('Failed to load accessibility settings:', err);
@@ -40,15 +44,25 @@ export const AccessibilityProvider = ({ children }) => {
   }, []);
 
   // Save settings on update
-  const persist = async (newScale, newContrast, newSound) => {
+  const persist = async (newScale, newContrast, newSound, newRate = speechRate) => {
     try {
       await storage.setItem(storage.KEYS.ACCESSIBILITY_SETTINGS, {
         fontScale: newScale,
         highContrast: newContrast,
         soundAssistance: newSound,
+        speechRate: newRate,
       });
     } catch (err) {
       console.warn('Failed to persist accessibility settings:', err);
+    }
+  };
+
+  const setSpeechRate = (rate) => {
+    const validRate = Number(rate) || 1.0;
+    setSpeechRateState(validRate);
+    persist(fontScale, highContrast, soundAssistance, validRate);
+    if (soundAssistance) {
+      speak(`Speech speed set to ${validRate}x`);
     }
   };
 
@@ -96,18 +110,19 @@ export const AccessibilityProvider = ({ children }) => {
     setFontScale(1);
     setHighContrast(false);
     setSoundAssistance(false);
-    persist(1, false, false);
+    setSpeechRateState(1.0);
+    persist(1, false, false, 1.0);
     Speech.stop();
   };
 
-  const speak = (text) => {
+  const speak = (text, customRate = null) => {
     if (!text) return;
     try {
       Speech.stop();
       Speech.speak(text, {
         language: 'en-IN',
         pitch: 1.0,
-        rate: 0.9,
+        rate: customRate !== null ? customRate : speechRate,
       });
     } catch (e) {
       console.warn('Expo Speech error:', e);
@@ -130,6 +145,8 @@ export const AccessibilityProvider = ({ children }) => {
         fontScale,
         highContrast,
         soundAssistance,
+        speechRate,
+        setSpeechRate,
         increaseFontSize,
         decreaseFontSize,
         toggleHighContrast,

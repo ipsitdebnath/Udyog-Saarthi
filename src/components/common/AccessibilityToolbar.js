@@ -16,6 +16,8 @@ export default function AccessibilityToolbar() {
     fontScale,
     highContrast,
     soundAssistance,
+    speechRate,
+    setSpeechRate,
     increaseFontSize,
     decreaseFontSize,
     toggleHighContrast,
@@ -184,7 +186,52 @@ export default function AccessibilityToolbar() {
               />
             </View>
 
-            {/* 4. Reset & Close Controls */}
+            {/* 4. Reading / Speech Speed Adjustment */}
+            <View style={styles.settingBlock}>
+              <Text
+                style={[
+                  styles.settingLabel,
+                  { color: themeColors.text, fontSize: 15 * fontScale },
+                ]}
+              >
+                Reading Speed: {speechRate}x
+              </Text>
+              <View style={styles.speedRow}>
+                {[
+                  { label: '0.75x Slow', val: 0.75 },
+                  { label: '1.0x Normal', val: 1.0 },
+                  { label: '1.25x Fast', val: 1.25 },
+                ].map((s) => {
+                  const isCur = speechRate === s.val;
+                  return (
+                    <TouchableOpacity
+                      key={s.val}
+                      style={[
+                        styles.speedBtn,
+                        {
+                          backgroundColor: isCur ? (highContrast ? '#000000' : '#2457A6') : '#F1F5F9',
+                          borderColor: isCur ? '#2457A6' : '#CBD5E1',
+                        },
+                      ]}
+                      onPress={() => setSpeechRate(s.val)}
+                      accessibilityRole="button"
+                      accessibilityLabel={`Set speech speed to ${s.label}`}
+                    >
+                      <Text
+                        style={[
+                          styles.speedBtnText,
+                          { color: isCur ? '#FFFFFF' : '#334155' },
+                        ]}
+                      >
+                        {s.label}
+                      </Text>
+                    </TouchableOpacity>
+                  );
+                })}
+              </View>
+            </View>
+
+            {/* 5. Reset & Close Controls */}
             <View style={styles.footerRow}>
               <Button
                 title="Reset Settings"
@@ -287,6 +334,23 @@ const styles = StyleSheet.create({
   },
   halfBtn: {
     flex: 1,
+  },
+  speedRow: {
+    flexDirection: 'row',
+    gap: 8,
+  },
+  speedBtn: {
+    flex: 1,
+    paddingVertical: 10,
+    borderRadius: BorderRadius.md,
+    borderWidth: 1,
+    alignItems: 'center',
+    justifyContent: 'center',
+    minHeight: 44,
+  },
+  speedBtnText: {
+    fontSize: 12,
+    fontWeight: '700',
   },
   footerRow: {
     flexDirection: 'row',
