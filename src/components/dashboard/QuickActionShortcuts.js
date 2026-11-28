@@ -29,7 +29,7 @@ export default function QuickActionShortcuts({
       icon: Users,
       iconBg: '#FEF3C7',
       iconColor: '#D97706',
-      route: '/(tabs)/profile',
+      route: '/coaching',
     },
     {
       id: 'assistant',
