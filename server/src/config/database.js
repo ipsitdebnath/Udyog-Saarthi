@@ -605,6 +605,265 @@ const devStore = {
       },
     ],
   ]),
+
+  // Mock Tests (Day 3 Module C)
+  mockTests: new Map([
+    [
+      '00000000-0000-0000-0000-000000000301',
+      {
+        id: '00000000-0000-0000-0000-000000000301',
+        title: 'Junior Secretariat Assistant Mock Examination',
+        category: 'Computer Knowledge',
+        description: 'Comprehensive practice test for central government assistant posts covering computer fundamentals, office shortcuts, and dispatches.',
+        duration_minutes: 15,
+        total_questions: 5,
+        difficulty: 'Beginner',
+        is_active: true,
+        created_at: new Date('2026-11-21').toISOString(),
+      },
+    ],
+    [
+      '00000000-0000-0000-0000-000000000302',
+      {
+        id: '00000000-0000-0000-0000-000000000302',
+        title: 'Numerical & Reasoning Practice Assessment',
+        category: 'Logical Reasoning',
+        description: 'Practice number series, percentages, and directional logic questions aligned with SSC Multi-Tasking Staff exam patterns.',
+        duration_minutes: 15,
+        total_questions: 5,
+        difficulty: 'Intermediate',
+        is_active: true,
+        created_at: new Date('2026-11-21').toISOString(),
+      },
+    ],
+    [
+      '00000000-0000-0000-0000-000000000303',
+      {
+        id: '00000000-0000-0000-0000-000000000303',
+        title: 'Workplace English & Communication Test',
+        category: 'English',
+        description: 'Test your grasp of office email phrases, courteous vocabulary, and spelling accuracy for administrative and clerical positions.',
+        duration_minutes: 10,
+        total_questions: 5,
+        difficulty: 'Beginner',
+        is_active: true,
+        created_at: new Date('2026-11-21').toISOString(),
+      },
+    ],
+  ]),
+
+  // Mock Questions: key is question id
+  mockQuestions: new Map([
+    // Test 1 Questions
+    [
+      'q-101',
+      {
+        id: 'q-101',
+        test_id: '00000000-0000-0000-0000-000000000301',
+        question_text: 'Which keyboard shortcut is used to save an active document in MS Word and most office applications?',
+        options: ['Ctrl + C', 'Ctrl + S', 'Ctrl + V', 'Ctrl + P'],
+        correct_answer: 'Ctrl + S',
+        explanation: 'Ctrl + S is the universal keyboard shortcut to save documents. Ctrl + C is for copy, Ctrl + V is for paste, and Ctrl + P is for print.',
+        question_order: 1,
+      },
+    ],
+    [
+      'q-102',
+      {
+        id: 'q-102',
+        test_id: '00000000-0000-0000-0000-000000000301',
+        question_text: 'What minimum percentage of reservation is mandated for Persons with Benchmark Disabilities in Central Government establishments under the RPwD Act 2016?',
+        options: ['2%', '3%', '4%', '5%'],
+        correct_answer: '4%',
+        explanation: 'Section 34 of the Rights of Persons with Disabilities Act 2016 mandates at least 4% reservation in all government and PSU vacancies.',
+        question_order: 2,
+      },
+    ],
+    [
+      'q-103',
+      {
+        id: 'q-103',
+        test_id: '00000000-0000-0000-0000-000000000301',
+        question_text: 'Which shortcut key opens File Explorer in Windows to view stored folders and files?',
+        options: ['Windows Key + E', 'Windows Key + D', 'Alt + F4', 'Ctrl + Shift + Esc'],
+        correct_answer: 'Windows Key + E',
+        explanation: 'Windows Key + E directly opens File Explorer. Windows Key + D shows the desktop.',
+        question_order: 3,
+      },
+    ],
+    [
+      'q-104',
+      {
+        id: 'q-104',
+        test_id: '00000000-0000-0000-0000-000000000301',
+        question_text: 'How much compensatory extra time is guaranteed for eligible PwD candidates during government examinations?',
+        options: ['10 minutes per hour', '15 minutes per hour', '20 minutes per hour', '30 minutes per hour'],
+        correct_answer: '20 minutes per hour',
+        explanation: 'Ministry of Social Justice and Empowerment guidelines guarantee a uniform 20 minutes compensatory extra time per hour of exam.',
+        question_order: 4,
+      },
+    ],
+    [
+      'q-105',
+      {
+        id: 'q-105',
+        test_id: '00000000-0000-0000-0000-000000000301',
+        question_text: 'Which of the following is an example of an email subject line that is clear and professional?',
+        options: ['Hi look at this', 'Draft Dispatch Report - Dec 2026', 'urgent please see immediately', 'no subject'],
+        correct_answer: 'Draft Dispatch Report - Dec 2026',
+        explanation: 'A professional subject line specifies the document name and month clearly so the recipient knows the context immediately.',
+        question_order: 5,
+      },
+    ],
+
+    // Test 2 Questions
+    [
+      'q-201',
+      {
+        id: 'q-201',
+        test_id: '00000000-0000-0000-0000-000000000302',
+        question_text: 'Find the next number in the sequence: 4, 8, 12, 16, ?',
+        options: ['18', '20', '22', '24'],
+        correct_answer: '20',
+        explanation: 'This is an arithmetic addition series where 4 is added at each step: 16 + 4 = 20.',
+        question_order: 1,
+      },
+    ],
+    [
+      'q-202',
+      {
+        id: 'q-202',
+        test_id: '00000000-0000-0000-0000-000000000302',
+        question_text: 'What is 10% of 350?',
+        options: ['30', '35', '40', '45'],
+        correct_answer: '35',
+        explanation: '10% of any number is found by dividing by 10. 350 ÷ 10 = 35.',
+        question_order: 2,
+      },
+    ],
+    [
+      'q-203',
+      {
+        id: 'q-203',
+        test_id: '00000000-0000-0000-0000-000000000302',
+        question_text: 'If you are facing North and you turn 90 degrees to your right, which direction are you now facing?',
+        options: ['South', 'West', 'East', 'North-East'],
+        correct_answer: 'East',
+        explanation: 'Turning 90 degrees right from North puts you facing East.',
+        question_order: 3,
+      },
+    ],
+    [
+      'q-204',
+      {
+        id: 'q-204',
+        test_id: '00000000-0000-0000-0000-000000000302',
+        question_text: 'Identify the odd one out: Apple, Mango, Carrot, Banana.',
+        options: ['Apple', 'Mango', 'Carrot', 'Banana'],
+        correct_answer: 'Carrot',
+        explanation: 'Carrot is a root vegetable, whereas Apple, Mango, and Banana are fruits.',
+        question_order: 4,
+      },
+    ],
+    [
+      'q-205',
+      {
+        id: 'q-205',
+        test_id: '00000000-0000-0000-0000-000000000302',
+        question_text: 'An office scans 30 files on Monday and 50 files on Tuesday. What is the average number of files scanned per day?',
+        options: ['35', '40', '45', '50'],
+        correct_answer: '40',
+        explanation: 'Average = (30 + 50) ÷ 2 = 80 ÷ 2 = 40 files per day.',
+        question_order: 5,
+      },
+    ],
+
+    // Test 3 Questions
+    [
+      'q-301',
+      {
+        id: 'q-301',
+        test_id: '00000000-0000-0000-0000-000000000303',
+        question_text: 'Choose the correctly spelled word:',
+        options: ['Accomodation', 'Accommodation', 'Acommodation', 'Accomadation'],
+        correct_answer: 'Accommodation',
+        explanation: 'Accommodation is spelled with double c and double m (A-c-c-o-m-m-o-d-a-t-i-o-n).',
+        question_order: 1,
+      },
+    ],
+    [
+      'q-302',
+      {
+        id: 'q-302',
+        test_id: '00000000-0000-0000-0000-000000000303',
+        question_text: 'Complete the sentence: "Please _____ your application form before submitting."',
+        options: ['review', 'reviews', 'reviewed', 'reviewing'],
+        correct_answer: 'review',
+        explanation: 'The imperative polite instruction uses the base form of the verb: "Please review".',
+        question_order: 2,
+      },
+    ],
+    [
+      'q-303',
+      {
+        id: 'q-303',
+        test_id: '00000000-0000-0000-0000-000000000303',
+        question_text: 'Which closing sign-off is most suitable for a formal office letter?',
+        options: ['Cheers', 'Yours sincerely', 'Catch you later', 'See ya'],
+        correct_answer: 'Yours sincerely',
+        explanation: '"Yours sincerely" or "Warm regards" is standard courteous business closing.',
+        question_order: 3,
+      },
+    ],
+    [
+      'q-304',
+      {
+        id: 'q-304',
+        test_id: '00000000-0000-0000-0000-000000000303',
+        question_text: 'What is the opposite (antonym) of the word "PUNCTUAL"?',
+        options: ['Prompt', 'Late', 'Accurate', 'Early'],
+        correct_answer: 'Late',
+        explanation: 'Punctual means on time; its direct opposite is late or tardy.',
+        question_order: 4,
+      },
+    ],
+    [
+      'q-305',
+      {
+        id: 'q-305',
+        test_id: '00000000-0000-0000-0000-000000000303',
+        question_text: 'If your coworker finishes explaining a task, what is the best active listening reply?',
+        options: ['I did not hear anything', 'Got it, I will finish the typing and update you by 3 PM', 'Do it yourself', 'Whatever'],
+        correct_answer: 'Got it, I will finish the typing and update you by 3 PM',
+        explanation: 'Acknowledging the instruction with confirmation and an agreed timeline demonstrates professional teamwork.',
+        question_order: 5,
+      },
+    ],
+  ]),
+
+  // Mock Test Attempts: key is attempt id
+  mockTestAttempts: new Map([
+    [
+      'att-001',
+      {
+        id: 'att-001',
+        user_id: '00000000-0000-0000-0000-000000000001',
+        test_id: '00000000-0000-0000-0000-000000000301',
+        score: 4,
+        total_questions: 5,
+        percentage: 80.0,
+        time_taken: 420, // 7 minutes
+        answers: {
+          'q-101': 'Ctrl + S',
+          'q-102': '4%',
+          'q-103': 'Windows Key + E',
+          'q-104': '20 minutes per hour',
+          'q-105': 'Hi look at this',
+        },
+        completed_at: new Date('2026-11-23T14:30:00Z').toISOString(),
+      },
+    ],
+  ]),
 };
 
 module.exports = {
