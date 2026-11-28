@@ -22,4 +22,16 @@ router.post('/requests', authenticate, coachingController.createCoachingRequest)
 // 5. Update coaching request status or response
 router.patch('/requests/:id', authenticate, coachingController.updateCoachingRequest);
 
+// 6. Coaching Progress & Milestones overview
+router.get('/progress', authenticate, coachingController.getCoachingProgress);
+
+// 7. List coaching sessions
+router.get('/sessions', authenticate, coachingController.getCoachingSessions);
+
+// 8. Get single session detail
+router.get('/sessions/:id', authenticate, coachingController.getCoachingSessionById);
+
+// 9. Log new coaching session
+router.post('/sessions', authenticate, coachingController.createCoachingSession);
+
 module.exports = router;

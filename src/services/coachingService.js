@@ -138,6 +138,112 @@ const coachingService = {
       };
     }
   },
+
+  /**
+   * Get candidate coaching progress metrics and milestones
+   * @returns {Promise<{success: boolean, data?: object, error?: string}>}
+   */
+  getCoachingProgress: async () => {
+    try {
+      const response = await api.get('/api/coaching/progress');
+      if (response.data && response.data.success) {
+        return {
+          success: true,
+          data: response.data.data,
+        };
+      }
+      return {
+        success: false,
+        error: response.data?.error || 'Failed to fetch coaching progress',
+      };
+    } catch (err) {
+      console.warn('coachingService.getCoachingProgress error:', err.response?.data || err.message);
+      return {
+        success: false,
+        error: err.response?.data?.error || err.message || 'Error loading coaching progress',
+      };
+    }
+  },
+
+  /**
+   * List coaching sessions
+   * @returns {Promise<{success: boolean, data?: Array<object>, error?: string}>}
+   */
+  getCoachingSessions: async () => {
+    try {
+      const response = await api.get('/api/coaching/sessions');
+      if (response.data && response.data.success) {
+        return {
+          success: true,
+          data: response.data.data || [],
+        };
+      }
+      return {
+        success: false,
+        error: response.data?.error || 'Failed to fetch coaching sessions',
+      };
+    } catch (err) {
+      console.warn('coachingService.getCoachingSessions error:', err.response?.data || err.message);
+      return {
+        success: false,
+        error: err.response?.data?.error || err.message || 'Error loading coaching sessions',
+      };
+    }
+  },
+
+  /**
+   * Get single session detail
+   * @param {string} id
+   * @returns {Promise<{success: boolean, data?: object, error?: string}>}
+   */
+  getCoachingSessionById: async (id) => {
+    try {
+      const response = await api.get(`/api/coaching/sessions/${id}`);
+      if (response.data && response.data.success) {
+        return {
+          success: true,
+          data: response.data.data,
+        };
+      }
+      return {
+        success: false,
+        error: response.data?.error || 'Failed to fetch session detail',
+      };
+    } catch (err) {
+      console.warn('coachingService.getCoachingSessionById error:', err.response?.data || err.message);
+      return {
+        success: false,
+        error: err.response?.data?.error || err.message || 'Error loading session detail',
+      };
+    }
+  },
+
+  /**
+   * Log a new session
+   * @param {Object} payload
+   * @returns {Promise<{success: boolean, data?: object, error?: string}>}
+   */
+  createCoachingSession: async (payload) => {
+    try {
+      const response = await api.post('/api/coaching/sessions', payload);
+      if (response.data && response.data.success) {
+        return {
+          success: true,
+          data: response.data.data,
+        };
+      }
+      return {
+        success: false,
+        error: response.data?.error || 'Failed to log coaching session',
+      };
+    } catch (err) {
+      console.warn('coachingService.createCoachingSession error:', err.response?.data || err.message);
+      return {
+        success: false,
+        error: err.response?.data?.error || err.message || 'Error creating coaching session',
+      };
+    }
+  },
 };
 
 export default coachingService;

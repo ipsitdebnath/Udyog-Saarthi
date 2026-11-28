@@ -258,6 +258,253 @@ const coachingController = {
       next(err);
     }
   },
+
+  /**
+   * GET /api/coaching/sessions
+   * List coaching sessions for candidate or coach
+   */
+  async getCoachingSessions(req, res, next) {
+    try {
+      const userId = req.user.id;
+      const userRole = req.user.role || 'candidate';
+
+      if (isConfigured && supabase) {
+        let query = supabase.from('coaching_sessions').select('*');
+        if (userRole === 'job_coach') {
+          query = query.eq('coach_id', userId);
+        } else {
+          query = query.eq('user_id', userId);
+        }
+        const { data, error } = await query.order('session_date', { ascending: false });
+        if (error) throw error;
+        return res.json({ success: true, data: data || [] });
+      }
+
+      // Dev store fallback
+      const sessions = Array.from(devStore.coachingSessions.values())
+        .filter((cs) => {
+          if (userRole === 'job_coach') return cs.coach_id === userId;
+          return cs.user_id === userId;
+        })
+        .sort((a, b) => new Date(b.session_date) - new Date(a.session_date));
+
+      return res.json({ success: true, data: sessions });
+    } catch (err) {
+      next(err);
+    }
+  },
+
+  /**
+   * GET /api/coaching/sessions/:id
+   * Get single session detail
+   */
+  async getCoachingSessionById(req, res, next) {
+    try {
+      const { id } = req.params;
+
+      if (isConfigured && supabase) {
+        const { data, error } = await supabase
+          .from('coaching_sessions')
+          .select('*')
+          .eq('id', id)
+          .single();
+
+        if (error) return res.status(404).json({ success: false, error: 'Coaching session not found' });
+        return res.json({ success: true, data });
+      }
+
+      const session = devStore.coachingSessions.get(id);
+      if (!session) {
+        return res.status(404).json({ success: false, error: 'Coaching session not found' });
+      }
+
+      return res.json({ success: true, data: session });
+    } catch (err) {
+      next(err);
+    }
+  },
+
+  /**
+   * POST /api/coaching/sessions
+   * Log a new coaching session or meeting notes
+   */
+  async createCoachingSession(req, res, next) {
+    try {
+      const userId = req.user.id;
+      const {
+        coachId,
+        requestId,
+        sessionDate,
+        sessionTime,
+        sessionType,
+        topicsCovered,
+        skillsPractised,
+        coachNotes,
+        candidateFeedback,
+        nextSteps,
+        durationMinutes,
+        status = 'completed',
+      } = req.body;
+
+      if (!sessionType) {
+        return res.status(400).json({ success: false, error: 'Session type is required.' });
+      }
+
+      const id = 'cs-' + crypto.randomUUID().slice(0, 8);
+      const now = new Date().toISOString();
+
+      // Determine coach
+      let assignedCoachId = coachId;
+      let coachName = 'Dr. Sundaram Rao';
+      if (!assignedCoachId) {
+        const assignment = Array.from(devStore.coachAssignments.values()).find(
+          (ca) => ca.candidate_id === userId && ca.is_active
+        );
+        if (assignment) {
+          assignedCoachId = assignment.coach_id;
+          coachName = assignment.coach_name;
+        }
+      }
+
+      const newSession = {
+        id,
+        user_id: userId,
+        coach_id: assignedCoachId || '00000000-0000-0000-0000-000000000002',
+        coach_name: coachName,
+        request_id: requestId || null,
+        session_date: sessionDate || new Date().toISOString().slice(0, 10),
+        session_time: sessionTime || '11:00 AM',
+        session_type: sessionType,
+        status,
+        topics_covered: topicsCovered || '',
+        skills_practised: Array.isArray(skillsPractised) ? skillsPractised : [],
+        coach_notes: coachNotes || '',
+        candidate_feedback: candidateFeedback || '',
+        next_steps: nextSteps || '',
+        duration_minutes: durationMinutes ? Number(durationMinutes) : 45,
+        created_at: now,
+      };
+
+      if (isConfigured && supabase) {
+        const { data, error } = await supabase
+          .from('coaching_sessions')
+          .insert({
+            id,
+            user_id: userId,
+            coach_id: newSession.coach_id,
+            request_id: newSession.request_id,
+            session_date: newSession.session_date,
+            session_time: newSession.session_time,
+            session_type: newSession.session_type,
+            status: newSession.status,
+            topics_covered: newSession.topics_covered,
+            skills_practised: newSession.skills_practised,
+            coach_notes: newSession.coach_notes,
+            candidate_feedback: newSession.candidate_feedback,
+            next_steps: newSession.next_steps,
+            duration_minutes: newSession.duration_minutes,
+            created_at: now,
+          })
+          .select()
+          .single();
+
+        if (error) throw error;
+        return res.status(201).json({ success: true, data });
+      }
+
+      devStore.coachingSessions.set(id, newSession);
+      return res.status(201).json({ success: true, data: newSession });
+    } catch (err) {
+      next(err);
+    }
+  },
+
+  /**
+   * GET /api/coaching/progress
+   * Candidate coaching progress analytics and milestones
+   */
+  async getCoachingProgress(req, res, next) {
+    try {
+      const userId = req.user.id;
+
+      let sessions = [];
+      if (isConfigured && supabase) {
+        const { data, error } = await supabase
+          .from('coaching_sessions')
+          .select('*')
+          .eq('user_id', userId)
+          .order('session_date', { ascending: false });
+
+        if (error) throw error;
+        sessions = data || [];
+      } else {
+        sessions = Array.from(devStore.coachingSessions.values())
+          .filter((cs) => cs.user_id === userId)
+          .sort((a, b) => new Date(b.session_date) - new Date(a.session_date));
+      }
+
+      const completed = sessions.filter((s) => s.status === 'completed');
+      const scheduled = sessions.filter((s) => s.status === 'scheduled');
+
+      // Unique skills practised
+      const allSkills = new Set();
+      completed.forEach((s) => {
+        (s.skills_practised || []).forEach((sk) => allSkills.add(sk));
+      });
+
+      // Latest pending action steps
+      const pendingNextSteps = completed
+        .filter((s) => s.next_steps && s.next_steps.trim().length > 0)
+        .map((s) => ({
+          sessionId: s.id,
+          sessionType: s.session_type,
+          date: s.session_date,
+          nextSteps: s.next_steps,
+        }));
+
+      // Milestones / goals achieved
+      const milestones = [
+        {
+          id: 'm1',
+          title: 'Vocational Profile Intake Completed',
+          completed: true,
+          date: '2026-11-15',
+        },
+        {
+          id: 'm2',
+          title: 'Scribe Requisition & Extra Time Orientation',
+          completed: completed.some((s) => (s.skills_practised || []).includes('Scribe Interaction')),
+          date: '2026-11-22',
+        },
+        {
+          id: 'm3',
+          title: 'Mock Interview Simulation',
+          completed: completed.some((s) => s.session_type.toLowerCase().includes('interview')),
+          date: null,
+        },
+        {
+          id: 'm4',
+          title: 'Examination Travel Route Familiarization',
+          completed: false,
+          date: null,
+        },
+      ];
+
+      return res.json({
+        success: true,
+        data: {
+          totalSessionsCompleted: completed.length,
+          upcomingSessionsCount: scheduled.length,
+          skillsPractised: Array.from(allSkills),
+          nextSteps: pendingNextSteps,
+          milestones,
+          recentSessions: sessions.slice(0, 5),
+        },
+      });
+    } catch (err) {
+      next(err);
+    }
+  },
 };
 
 module.exports = coachingController;
