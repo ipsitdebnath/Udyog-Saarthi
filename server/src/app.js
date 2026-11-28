@@ -7,6 +7,7 @@ const aiRoutes = require('./routes/aiRoutes');
 const applicationRoutes = require('./routes/applicationRoutes');
 const reminderRoutes = require('./routes/reminderRoutes');
 const assistantRoutes = require('./routes/assistantRoutes');
+const learningRoutes = require('./routes/learningRoutes');
 const errorHandler = require('./middleware/errorHandler');
 const { isConfigured, supabase } = require('./config/database');
 
@@ -45,6 +46,7 @@ app.use('/api/ai', aiRoutes);
 app.use('/api/applications', applicationRoutes);
 app.use('/api/reminders', reminderRoutes);
 app.use('/api/assistant', assistantRoutes);
+app.use('/api/learning', learningRoutes);
 
 // 404 Route handler
 app.use((req, res) => {

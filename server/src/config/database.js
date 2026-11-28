@@ -468,6 +468,143 @@ const devStore = {
       },
     ],
   ]),
+
+  // Learning Resources (Day 3 Module B)
+  learningResources: new Map([
+    [
+      '00000000-0000-0000-0000-000000000201',
+      {
+        id: '00000000-0000-0000-0000-000000000201',
+        title: 'Introduction to Office Computers & Keyboard Navigation',
+        category: 'Basic Computer Skills',
+        description: 'Learn keyboard shortcuts, folder creation, file indexing, and basic MS Word typing for administrative office roles.',
+        difficulty: 'Beginner',
+        estimated_duration: 15,
+        resource_type: 'text',
+        resource_url: 'https://niepmd.tn.nic.in/training',
+        content: `### 1. Understanding the Computer Desktop\nThe computer screen displays icons representing folders, files, and programs. The taskbar at the bottom holds the Start Menu and active applications.\n\n### 2. Essential Keyboard Shortcuts\nUsing shortcuts makes office work faster and accessible for everyone:\n• Ctrl + C: Copy selected text or file\n• Ctrl + V: Paste copied item\n• Ctrl + S: Save your document (do this often!)\n• Ctrl + Z: Undo your last action\n• Windows Key + D: Show desktop instantly\n• Alt + Tab: Switch between open windows\n\n### 3. File and Folder Management\nIn a government office or corporate desk, keeping documents organized is vital:\n1. Open File Explorer (shortcut: Windows + E).\n2. Navigate to Documents or your assigned work drive.\n3. Right-click in empty space, select "New", then "Folder".\n4. Give the folder a clear name like "Dispatches_December_2026".\n\n### 4. Practice Exercise\nOpen a text editor, type 3 sentences about your career goals, save the file as "My_Goals.txt" in your new folder, and close the window using Alt + F4.`,
+        created_at: new Date('2026-11-20').toISOString(),
+      },
+    ],
+    [
+      '00000000-0000-0000-0000-000000000202',
+      {
+        id: '00000000-0000-0000-0000-000000000202',
+        title: 'Effective Workplace Communication & Listening',
+        category: 'English Communication',
+        description: 'Master clear verbal greetings, drafting brief email updates, and active listening in inclusive workplaces.',
+        difficulty: 'Beginner',
+        estimated_duration: 12,
+        resource_type: 'text',
+        resource_url: 'https://msje.gov.in',
+        content: `### 1. The Power of Active Listening\nActive listening means paying close attention when your supervisor or teammate gives an instruction. Look toward the speaker or take quick notes on a pad.\n\n### 2. Asking Clarifying Questions\nIf an instruction is unclear, it is completely okay and professional to ask:\n• "Could you please clarify the deadline for this file?"\n• "Would you like this printed or sent via email?"\n\n### 3. Professional Email Structure\nA good office email has four simple parts:\n1. Subject Line: Short and specific (e.g. "Draft Notice for Review - A. Sharma")\n2. Greeting: "Dear Sir/Madam" or "Good morning Team"\n3. Main Message: 2-3 clear sentences explaining the update or request\n4. Sign-off: "Warm regards, [Your Name]"\n\n### 4. Respectful Communication\nAlways address coworkers respectfully and maintain a positive, courteous tone.`,
+        created_at: new Date('2026-11-20').toISOString(),
+      },
+    ],
+    [
+      '00000000-0000-0000-0000-000000000203',
+      {
+        id: '00000000-0000-0000-0000-000000000203',
+        title: 'Percentages, Ratios and Office Mathematics',
+        category: 'Basic Mathematics',
+        description: 'Understand simple percentages, calculating averages, and basic numerical aptitude for clerk examinations.',
+        difficulty: 'Intermediate',
+        estimated_duration: 20,
+        resource_type: 'text',
+        resource_url: 'https://ssc.nic.in',
+        content: `### 1. What is a Percentage?\nPercentage means "parts per hundred". The symbol is %.\n• 50% means 50 out of 100, which is half (1/2).\n• 25% means 25 out of 100, which is one quarter (1/4).\n• 10% of any number is simply that number divided by 10 (e.g. 10% of 250 is 25).\n\n### 2. Solving Examination Percentage Questions\nFormula: Value = (Percentage / 100) × Total Amount\nExample: If an office department has 80 employees and 5% are on training leave, how many employees are on leave?\nCalculation: (5 / 100) × 80 = 4 employees.\n\n### 3. Calculating Averages\nAverage = (Sum of all quantities) ÷ (Total number of items)\nExample: Daily document scans: Monday = 40, Tuesday = 50, Wednesday = 60.\nSum = 40 + 50 + 60 = 150.\nAverage = 150 ÷ 3 = 50 scans per day.\n\n### 4. Examination Tip\nWrite down calculations clearly step by step. If you use a scribe, dictate your calculations clearly.`,
+        created_at: new Date('2026-11-20').toISOString(),
+      },
+    ],
+    [
+      '00000000-0000-0000-0000-000000000204',
+      {
+        id: '00000000-0000-0000-0000-000000000204',
+        title: 'Pattern Recognition and Logical Sequences',
+        category: 'Logical Reasoning',
+        description: 'Learn step-by-step techniques to solve number sequences, analogies, and directional puzzles.',
+        difficulty: 'Beginner',
+        estimated_duration: 18,
+        resource_type: 'text',
+        resource_url: 'https://ssc.nic.in',
+        content: `### 1. Understanding Series and Sequences\nIn reasoning tests, a sequence follows a hidden mathematical or visual rule.\n\nExample 1 (Addition Series): 3, 7, 11, 15, ?\nRule: Add 4 each step. 15 + 4 = 19.\n\nExample 2 (Multiplication Series): 2, 4, 8, 16, ?\nRule: Multiply by 2. 16 × 2 = 32.\n\n### 2. Odd One Out Questions\nLook for the common property connecting three choices and spot the exception.\nExample: Cat, Dog, Cow, Eagle.\nExplanation: Cat, Dog, and Cow are four-legged mammals; Eagle is a bird.\n\n### 3. Direction and Distance Puzzles\nRemember the standard map directions:\n• North is UP, South is DOWN, East is RIGHT, West is LEFT.\nSketch a small cross (+) on your rough paper to track turns accurately.`,
+        created_at: new Date('2026-11-20').toISOString(),
+      },
+    ],
+    [
+      '00000000-0000-0000-0000-000000000205',
+      {
+        id: '00000000-0000-0000-0000-000000000205',
+        title: 'Indian Constitution, Government Structure & PwD Rights',
+        category: 'General Awareness',
+        description: 'Overview of fundamental rights, the 3 organs of Indian democracy, and rights under RPwD Act 2016.',
+        difficulty: 'Beginner',
+        estimated_duration: 15,
+        resource_type: 'text',
+        resource_url: 'https://disabilityaffairs.gov.in',
+        content: `### 1. Three Pillars of the Indian Democracy\n• Legislature: Parliament (Lok Sabha & Rajya Sabha) which enacts laws.\n• Executive: President, Prime Minister, and Civil Services which execute policies.\n• Judiciary: Supreme Court, High Courts, and District Courts which interpret laws.\n\n### 2. Rights of Persons with Disabilities (RPwD) Act 2016\nEnacted under the Ministry of Social Justice and Empowerment:\n• Recognized Disabilities: Expanded recognized conditions from 7 to 21 categories.\n• Employment Quota: Mandates minimum 4% reservation in government vacancies.\n• Non-Discrimination: Section 20 guarantees that no government establishment shall discriminate against any person with disability in matters relating to employment.\n• Reasonable Accommodation: Employers must provide assistive aids and barrier-free infrastructure.\n\n### 3. Key National Institutions\n• NIEPMD: National Institute for Empowerment of Persons with Multiple Disabilities (Chennai)\n• DEPwD: Department of Empowerment of Persons with Disabilities (New Delhi)`,
+        created_at: new Date('2026-11-20').toISOString(),
+      },
+    ],
+    [
+      '00000000-0000-0000-0000-000000000206',
+      {
+        id: '00000000-0000-0000-0000-000000000206',
+        title: 'Navigating CBT Examination Portals & Scribe Guidelines',
+        category: 'Government Examination Preparation',
+        description: 'Learn how Computer-Based Tests (CBT) work, color codes on question palettes, and rules for scribes.',
+        difficulty: 'Intermediate',
+        estimated_duration: 20,
+        resource_type: 'text',
+        resource_url: 'https://ssc.nic.in/portal/pwd-guidelines',
+        content: `### 1. Computer Based Test (CBT) Palette Colors\nWhen you sit in front of the exam computer, questions are color-coded:\n• Silver/Gray: Question not visited yet\n• Red: Visited but not answered\n• Green: Answered and saved successfully\n• Purple: Marked for Review (you can come back to it later)\n\n### 2. Scribe Facility Rules (Office Memorandum 2018 & 2022)\n• Scribe Choice: Candidates have the right to either opt for their own scribe or request the exam authority to provide one.\n• Qualification: A scribe should not have passed the qualification exam of the post applied for.\n• Compensatory Time: A uniform additional time of 20 minutes per hour of examination is guaranteed for candidates with benchmark disabilities, whether using a scribe or not.\n\n### 3. Exam Day Checklist\n1. Printed Admit Card & original Government Photo ID.\n2. Original UDID Card or Disability Certificate.\n3. Two recent passport photographs.\n4. Arrive at least 45 minutes before gate closing time.`,
+        created_at: new Date('2026-11-20').toISOString(),
+      },
+    ],
+    [
+      '00000000-0000-0000-0000-000000000207',
+      {
+        id: '00000000-0000-0000-0000-000000000207',
+        title: 'Professional Punctuality, Teamwork and Desk Ergonomics',
+        category: 'Workplace Readiness',
+        description: 'Key soft skills for thriving in an office: arriving on time, requesting ergonomic chairs, and working with colleagues.',
+        difficulty: 'Beginner',
+        estimated_duration: 12,
+        resource_type: 'text',
+        resource_url: 'https://enableindia.org',
+        content: `### 1. The Value of Punctuality\nArriving 10 minutes before your shift starts gives you time to settle down, adjust your chair, log into your computer, and review your daily task list.\n\n### 2. Ergonomics and Desk Setup\nSitting comfortably prevents fatigue:\n• Feet flat on the floor or on an ergonomic footrest.\n• Monitor top at eye level (about an arm length away).\n• Wrists straight when typing; use wrist rest if helpful.\n• Take a 2-minute stretch break every 45 minutes.\n\n### 3. Team Collaboration\nEvery office functions as a team. If you finish your assigned typing early, ask your supervisor: "I have completed the assigned entries. Is there another batch I can help with?"`,
+        created_at: new Date('2026-11-20').toISOString(),
+      },
+    ],
+    [
+      '00000000-0000-0000-0000-000000000208',
+      {
+        id: '00000000-0000-0000-0000-000000000208',
+        title: 'Mastering Job Interviews: Questions & Confidence Building',
+        category: 'Interview Preparation',
+        description: 'How to introduce yourself confidently, answer competency questions, and explain your strengths clearly.',
+        difficulty: 'Intermediate',
+        estimated_duration: 15,
+        resource_type: 'text',
+        resource_url: 'https://niepmd.tn.nic.in/interviews',
+        content: `### 1. The Classic First Question: "Tell Me About Yourself"\nKeep your response structured into 3 sentences:\n1. Your Background: "My name is [Name], and I completed my Higher Secondary with focus on computer applications."\n2. Your Strengths: "I am hardworking, enjoy organizing digital files, and have practiced typing accurately."\n3. Your Interest: "I am very excited about this role because I want to build a long-term career with your organization."\n\n### 2. Explaining Accommodations Positively\nIf asked about your functional needs:\n"I perform best with a quiet workspace and clear written checklists. I use NVDA screen magnifier and look forward to contributing fully to the team."\n\n### 3. Body Language and Politeness\n• Smile gently and make comfortable eye contact.\n• Say "Thank you" when offered a seat.\n• Keep your hands relaxed on your lap.`,
+        created_at: new Date('2026-11-20').toISOString(),
+      },
+    ],
+  ]),
+
+  // User Learning Progress: key is `${userId}:${resourceId}`
+  userLearningProgress: new Map([
+    [
+      '00000000-0000-0000-0000-000000000001:00000000-0000-0000-0000-000000000201',
+      {
+        id: 'prog-001',
+        user_id: '00000000-0000-0000-0000-000000000001',
+        resource_id: '00000000-0000-0000-0000-000000000201',
+        completed_at: new Date('2026-11-22T10:00:00Z').toISOString(),
+      },
+    ],
+  ]),
 };
 
 module.exports = {
