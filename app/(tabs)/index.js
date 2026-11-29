@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect, useCallback } from 'react';
 import {
   View,
   Text,
@@ -17,6 +17,7 @@ import ApplicationProgressCard from '../../src/components/dashboard/ApplicationP
 import UpcomingDeadlinesCard from '../../src/components/dashboard/UpcomingDeadlinesCard';
 import RecommendedJobsSection from '../../src/components/dashboard/RecommendedJobsSection';
 import QuickActionShortcuts from '../../src/components/dashboard/QuickActionShortcuts';
+import notificationService from '../../src/services/notificationService';
 
 export default function CandidateDashboard() {
   const router = useRouter();
@@ -24,11 +25,27 @@ export default function CandidateDashboard() {
   const { user, refreshUser } = useAuth();
 
   const [refreshing, setRefreshing] = useState(false);
+  const [unreadNotifications, setUnreadNotifications] = useState(2);
+
+  const fetchNotificationCount = useCallback(async () => {
+    try {
+      const res = await notificationService.getNotifications();
+      if (res.success && typeof res.unreadCount === 'number') {
+        setUnreadNotifications(res.unreadCount);
+      }
+    } catch (err) {
+      console.warn('Error fetching unread count:', err);
+    }
+  }, []);
+
+  useEffect(() => {
+    fetchNotificationCount();
+  }, [fetchNotificationCount]);
 
   const onRefresh = async () => {
     setRefreshing(true);
     try {
-      await refreshUser();
+      await Promise.all([refreshUser(), fetchNotificationCount()]);
     } catch (e) {
       console.warn('Dashboard refresh error:', e);
     } finally {
@@ -37,11 +54,7 @@ export default function CandidateDashboard() {
   };
 
   const handleNotificationPress = () => {
-    Alert.alert(
-      'Notifications & Alerts',
-      '1. NIEPMD: Admit Card for Junior Assistant exam is now downloadable.\n\n2. Job Coach Dr. Sundaram Rao sent feedback on your vocational profile.',
-      [{ text: 'Close' }]
-    );
+    router.push('/notifications');
   };
 
   const candidateName =
@@ -62,7 +75,7 @@ export default function CandidateDashboard() {
         <GreetingHeader
           userName={candidateName}
           roleLabel="Candidate • 4% PwD Reservation Ecosystem"
-          unreadNotifications={2}
+          unreadNotifications={unreadNotifications}
           onNotificationPress={handleNotificationPress}
         />
 
