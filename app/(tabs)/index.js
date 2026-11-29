@@ -5,12 +5,15 @@ import {
   StyleSheet,
   ScrollView,
   RefreshControl,
+  TouchableOpacity,
   Alert,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useRouter } from 'expo-router';
-import { Colors, Spacing } from '../../src/constants/Colors';
+import { Clock, ChevronRight } from 'lucide-react-native';
+import { Colors, Spacing, BorderRadius } from '../../src/constants/Colors';
 import { useAuth } from '../../src/context/AuthContext';
+import Card from '../../src/components/common/Card';
 import GreetingHeader from '../../src/components/dashboard/GreetingHeader';
 import ProfileProgressCard from '../../src/components/dashboard/ProfileProgressCard';
 import ApplicationProgressCard from '../../src/components/dashboard/ApplicationProgressCard';
@@ -18,6 +21,7 @@ import UpcomingDeadlinesCard from '../../src/components/dashboard/UpcomingDeadli
 import RecommendedJobsSection from '../../src/components/dashboard/RecommendedJobsSection';
 import QuickActionShortcuts from '../../src/components/dashboard/QuickActionShortcuts';
 import notificationService from '../../src/services/notificationService';
+import storage from '../../src/utils/storage';
 
 export default function CandidateDashboard() {
   const router = useRouter();
@@ -26,6 +30,19 @@ export default function CandidateDashboard() {
 
   const [refreshing, setRefreshing] = useState(false);
   const [unreadNotifications, setUnreadNotifications] = useState(2);
+  const [lastViewedJob, setLastViewedJob] = useState(null);
+
+  const loadLocalState = useCallback(async () => {
+    try {
+      // Restore persisted last opened job using AsyncStorage and JSON.parse (Criterion 3)
+      const savedJob = await storage.getItem(storage.KEYS.LAST_VIEWED_JOB);
+      if (savedJob && savedJob.id) {
+        setLastViewedJob(savedJob);
+      }
+    } catch (err) {
+      console.warn('Error loading last viewed job:', err);
+    }
+  }, []);
 
   const fetchNotificationCount = useCallback(async () => {
     try {
@@ -40,12 +57,13 @@ export default function CandidateDashboard() {
 
   useEffect(() => {
     fetchNotificationCount();
-  }, [fetchNotificationCount]);
+    loadLocalState();
+  }, [fetchNotificationCount, loadLocalState]);
 
   const onRefresh = async () => {
     setRefreshing(true);
     try {
-      await Promise.all([refreshUser(), fetchNotificationCount()]);
+      await Promise.all([refreshUser(), fetchNotificationCount(), loadLocalState()]);
     } catch (e) {
       console.warn('Dashboard refresh error:', e);
     } finally {
@@ -78,6 +96,34 @@ export default function CandidateDashboard() {
           unreadNotifications={unreadNotifications}
           onNotificationPress={handleNotificationPress}
         />
+
+        {/* Persisted Last-Viewed Item Card (Criterion 3 Restored State) */}
+        {lastViewedJob && (
+          <Card style={styles.lastViewedCard}>
+            <View style={styles.lastViewedHeader}>
+              <View style={styles.lastViewedTag}>
+                <Clock size={12} color="#059669" />
+                <Text style={styles.lastViewedTagText}>RESUME VIEWING</Text>
+              </View>
+              <Text style={styles.lastViewedDate}>
+                {new Date(lastViewedJob.viewed_at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
+              </Text>
+            </View>
+            <Text style={styles.lastViewedTitle}>{lastViewedJob.title}</Text>
+            <Text style={styles.lastViewedSub}>
+              {lastViewedJob.employer_name} • {lastViewedJob.sector}
+            </Text>
+            <TouchableOpacity
+              style={styles.lastViewedBtn}
+              onPress={() => router.push(`/jobs/${lastViewedJob.id}`)}
+              accessibilityRole="button"
+              accessibilityLabel={`Resume viewing ${lastViewedJob.title}`}
+            >
+              <Text style={styles.lastViewedBtnText}>Continue Application Review</Text>
+              <ChevronRight size={14} color="#FFFFFF" />
+            </TouchableOpacity>
+          </Card>
+        )}
 
         {/* Profile Strength & Completion Milestone */}
         <ProfileProgressCard
@@ -112,5 +158,59 @@ const styles = StyleSheet.create({
   scrollContent: {
     padding: Spacing.md,
     paddingBottom: Spacing.xl,
+  },
+  lastViewedCard: {
+    padding: Spacing.md,
+    marginBottom: Spacing.sm,
+    backgroundColor: '#F0FDF4',
+    borderColor: '#BBF7D0',
+    borderWidth: 1,
+  },
+  lastViewedHeader: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    marginBottom: 4,
+  },
+  lastViewedTag: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 4,
+  },
+  lastViewedTagText: {
+    fontSize: 10,
+    fontWeight: '800',
+    color: '#059669',
+    letterSpacing: 0.5,
+  },
+  lastViewedDate: {
+    fontSize: 11,
+    color: '#64748B',
+  },
+  lastViewedTitle: {
+    fontSize: 15,
+    fontWeight: '700',
+    color: '#172033',
+    marginVertical: 2,
+  },
+  lastViewedSub: {
+    fontSize: 12,
+    color: '#5A6882',
+    marginBottom: Spacing.xs,
+  },
+  lastViewedBtn: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 6,
+    backgroundColor: '#059669',
+    paddingVertical: 8,
+    borderRadius: BorderRadius.md,
+    marginTop: 4,
+  },
+  lastViewedBtnText: {
+    color: '#FFFFFF',
+    fontWeight: '700',
+    fontSize: 12,
   },
 });

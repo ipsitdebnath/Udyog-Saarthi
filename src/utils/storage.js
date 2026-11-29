@@ -7,6 +7,8 @@ const STORAGE_KEYS = {
   USER_DATA: 'udyog_saarthi_user_data',
   ACCESSIBILITY_SETTINGS: 'udyog_saarthi_a11y_settings',
   OFFLINE_PROFILE: 'udyog_saarthi_offline_profile',
+  LAST_VIEWED_JOB: 'udyog_saarthi_last_job',
+  USER_CERTIFICATE: 'udyog_saarthi_user_certificate',
 };
 
 export const storage = {

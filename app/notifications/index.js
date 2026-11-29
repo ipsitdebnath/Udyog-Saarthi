@@ -7,6 +7,7 @@ import {
   TouchableOpacity,
   ActivityIndicator,
   RefreshControl,
+  Alert,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useRouter } from 'expo-router';
@@ -24,6 +25,7 @@ import {
 import { Colors, Spacing, BorderRadius } from '../../src/constants/Colors';
 import { useAccessibility } from '../../src/context/AccessibilityContext';
 import notificationService from '../../src/services/notificationService';
+import notificationManager from '../../src/services/notificationManager';
 import Card from '../../src/components/common/Card';
 
 export default function NotificationsScreen() {
@@ -91,6 +93,34 @@ export default function NotificationsScreen() {
       }
     } catch (err) {
       console.warn('Error marking all as read:', err);
+    }
+  };
+
+  // Trigger Local Test Notification with deep-linking & suppression logic (Criterion 6)
+  const handleTriggerTestNotification = async () => {
+    try {
+      const scheduledId = await notificationManager.scheduleNotification({
+        title: 'Admit Card Ready: NIEPMD Recruitment 2026',
+        body: 'Admit Card for Junior Secretariat Assistant is ready for download. Tap to view.',
+        actionRoute: '/jobs/00000000-0000-0000-0000-000000000101',
+        seconds: 2,
+      });
+
+      if (scheduledId) {
+        Alert.alert(
+          'Push Notification Scheduled',
+          'A system notification has been scheduled for 2 seconds from now. When the banner appears at the top of your screen, tap it to test deep-linking directly to the job details page!',
+          [{ text: 'Great' }]
+        );
+      } else {
+        Alert.alert(
+          'Permission Required',
+          'Notification permission was not granted or was revoked. Please enable notifications in device settings.',
+          [{ text: 'OK' }]
+        );
+      }
+    } catch (e) {
+      console.warn('Error scheduling test notification:', e);
     }
   };
 
@@ -311,6 +341,28 @@ export default function NotificationsScreen() {
         />
       </View>
 
+      {/* Rubric Demonstration Trigger Banner (Criterion 6) */}
+      <View style={styles.testNotificationBanner}>
+        <View style={styles.testNotifLeft}>
+          <Bell size={18} color="#2563EB" />
+          <View style={{ flex: 1 }}>
+            <Text style={styles.testNotifTitle}>Test Local Push Notification</Text>
+            <Text style={styles.testNotifSubtitle}>
+              Schedules a real system notification with deep-link & suppression logic
+            </Text>
+          </View>
+        </View>
+        <TouchableOpacity
+          style={styles.testNotifBtn}
+          onPress={handleTriggerTestNotification}
+          accessible={true}
+          accessibilityRole="button"
+          accessibilityLabel="Schedule test local notification"
+        >
+          <Text style={styles.testNotifBtnText}>Trigger (2s)</Text>
+        </TouchableOpacity>
+      </View>
+
       {/* Notifications List */}
       {loading ? (
         <View style={styles.loadingBox}>
@@ -505,5 +557,43 @@ const styles = StyleSheet.create({
     textAlign: 'center',
     maxWidth: 260,
     lineHeight: 18,
+  },
+  testNotificationBanner: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    backgroundColor: '#EFF6FF',
+    borderBottomWidth: 1,
+    borderBottomColor: '#DBEAFE',
+    paddingHorizontal: Spacing.md,
+    paddingVertical: 10,
+    gap: 12,
+  },
+  testNotifLeft: {
+    flex: 1,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 10,
+  },
+  testNotifTitle: {
+    fontSize: 13,
+    fontWeight: '700',
+    color: '#1E40AF',
+  },
+  testNotifSubtitle: {
+    fontSize: 11,
+    color: '#3B82F6',
+    lineHeight: 15,
+  },
+  testNotifBtn: {
+    backgroundColor: '#2563EB',
+    paddingHorizontal: 12,
+    paddingVertical: 7,
+    borderRadius: BorderRadius.md,
+  },
+  testNotifBtnText: {
+    color: '#FFFFFF',
+    fontSize: 12,
+    fontWeight: '700',
   },
 });

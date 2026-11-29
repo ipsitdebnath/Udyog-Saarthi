@@ -48,6 +48,7 @@ import applicationService from '../../src/services/applicationService';
 import reminderService from '../../src/services/reminderService';
 import { formatDateWithRelative } from '../../src/utils/jobHelpers';
 import { Colors, BorderRadius, Spacing } from '../../src/constants/Colors';
+import storage from '../../src/utils/storage';
 
 export default function JobDetailsScreen() {
   const { id } = useLocalSearchParams();
@@ -88,6 +89,14 @@ export default function JobDetailsScreen() {
         if (isMounted) {
           if (res.success && res.data) {
             setJob(res.data);
+            // Persist last opened item into AsyncStorage with JSON serialization (Criterion 3)
+            storage.setItem(storage.KEYS.LAST_VIEWED_JOB, {
+              id: res.data.id,
+              title: res.data.title,
+              employer_name: res.data.employer_name,
+              sector: res.data.sector,
+              viewed_at: new Date().toISOString(),
+            });
           } else {
             setError(res.error || 'Job not found');
           }

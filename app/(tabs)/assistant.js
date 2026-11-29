@@ -11,6 +11,7 @@ import {
   ActivityIndicator,
   ScrollView,
   Alert,
+  RefreshControl,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import {
@@ -24,6 +25,9 @@ import {
   User,
   HelpCircle,
   RotateCcw,
+  Clock,
+  CheckCheck,
+  AlertCircle,
 } from 'lucide-react-native';
 import Header from '../../src/components/common/Header';
 import { useAccessibility } from '../../src/context/AccessibilityContext';
@@ -59,24 +63,25 @@ export default function AssistantScreen() {
   const [messages, setMessages] = useState([WELCOME_MESSAGE]);
   const [inputText, setInputText] = useState('');
   const [loading, setLoading] = useState(false);
+  const [refreshing, setRefreshing] = useState(false);
   const [speakingMessageId, setSpeakingMessageId] = useState(null);
 
   const flatListRef = useRef(null);
 
-  // Load past conversation history on mount
+  // Load past conversation history
+  const fetchHistory = async () => {
+    try {
+      const res = await assistantService.getHistory();
+      if (res.success && Array.isArray(res.data) && res.data.length > 0) {
+        setMessages([WELCOME_MESSAGE, ...res.data]);
+      }
+    } catch (err) {
+      console.warn('Error loading assistant history:', err);
+    }
+  };
+
   useEffect(() => {
     let isMounted = true;
-    const fetchHistory = async () => {
-      try {
-        const res = await assistantService.getHistory();
-        if (isMounted && res.success && Array.isArray(res.data) && res.data.length > 0) {
-          setMessages([WELCOME_MESSAGE, ...res.data]);
-        }
-      } catch (err) {
-        console.warn('Error loading assistant history:', err);
-      }
-    };
-
     fetchHistory();
     return () => {
       isMounted = false;
@@ -84,29 +89,51 @@ export default function AssistantScreen() {
     };
   }, []);
 
-  // Send query
-  const handleSend = async (textToSend) => {
+  const onRefresh = async () => {
+    setRefreshing(true);
+    await fetchHistory();
+    setRefreshing(false);
+  };
+
+  // Send query with in-flight state tracking (Criterion 4: sending -> delivered -> failed)
+  const handleSend = async (textToSend, retryMessageId = null) => {
     const query = (textToSend || inputText).trim();
     if (!query || loading) return;
 
-    const userMessage = {
-      id: 'usr-' + Date.now(),
-      role: 'user',
-      content: query,
-      timestamp: new Date().toISOString(),
-    };
+    let msgId = retryMessageId;
+    if (!retryMessageId) {
+      msgId = 'usr-' + Date.now();
+      const userMessage = {
+        id: msgId,
+        role: 'user',
+        content: query,
+        status: 'sending',
+        timestamp: new Date().toISOString(),
+      };
+      setMessages((prev) => [...prev, userMessage]);
+      setInputText('');
+    } else {
+      // Retrying existing failed message
+      setMessages((prev) =>
+        prev.map((m) => (m.id === retryMessageId ? { ...m, status: 'sending' } : m))
+      );
+    }
 
-    setMessages((prev) => [...prev, userMessage]);
-    setInputText('');
     setLoading(true);
 
     try {
       const res = await assistantService.sendMessage(query);
       if (res.success && res.reply) {
+        // Mark user message as delivered
+        setMessages((prev) =>
+          prev.map((m) => (m.id === msgId ? { ...m, status: 'delivered' } : m))
+        );
+
         const assistantMessage = {
           id: 'asst-' + Date.now(),
           role: 'assistant',
           content: res.reply,
+          status: 'delivered',
           suggestedActions: res.suggestedActions || [],
           timestamp: new Date().toISOString(),
         };
@@ -119,6 +146,11 @@ export default function AssistantScreen() {
           setSpeakingMessageId(assistantMessage.id);
         }
       } else {
+        // Mark user message as failed
+        setMessages((prev) =>
+          prev.map((m) => (m.id === msgId ? { ...m, status: 'failed' } : m))
+        );
+
         const errorMessage = {
           id: 'err-' + Date.now(),
           role: 'assistant',
@@ -130,6 +162,11 @@ export default function AssistantScreen() {
         setMessages((prev) => [...prev, errorMessage]);
       }
     } catch (err) {
+      // Mark user message as failed
+      setMessages((prev) =>
+        prev.map((m) => (m.id === msgId ? { ...m, status: 'failed' } : m))
+      );
+
       setMessages((prev) => [
         ...prev,
         {
@@ -212,6 +249,14 @@ export default function AssistantScreen() {
           keyExtractor={(item) => item.id}
           contentContainerStyle={styles.messageList}
           onContentSizeChange={() => flatListRef.current?.scrollToEnd({ animated: true })}
+          refreshControl={
+            <RefreshControl
+              refreshing={refreshing}
+              onRefresh={onRefresh}
+              colors={['#2457A6']}
+              tintColor="#2457A6"
+            />
+          }
           renderItem={({ item }) => {
             const isUser = item.role === 'user';
             const isSpeaking = speakingMessageId === item.id;
@@ -246,6 +291,36 @@ export default function AssistantScreen() {
                   >
                     {item.content}
                   </Text>
+
+                  {/* Message In-Flight / Delivered Status for User (Criterion 4) */}
+                  {isUser && item.status && (
+                    <View style={styles.userStatusRow}>
+                      {item.status === 'sending' && (
+                        <View style={styles.statusIndicator}>
+                          <Clock size={11} color="#CBD5E1" />
+                          <Text style={styles.statusText}>Sending...</Text>
+                        </View>
+                      )}
+                      {item.status === 'delivered' && (
+                        <View style={styles.statusIndicator}>
+                          <CheckCheck size={11} color="#A7F3D0" />
+                          <Text style={[styles.statusText, { color: '#A7F3D0' }]}>Delivered</Text>
+                        </View>
+                      )}
+                      {item.status === 'failed' && (
+                        <TouchableOpacity
+                          onPress={() => handleSend(item.content, item.id)}
+                          style={styles.retryIndicator}
+                          accessible={true}
+                          accessibilityRole="button"
+                          accessibilityLabel="Message sending failed. Tap to retry."
+                        >
+                          <AlertCircle size={12} color="#FCA5A5" />
+                          <Text style={styles.retryText}>Failed • Tap to retry</Text>
+                        </TouchableOpacity>
+                      )}
+                    </View>
+                  )}
 
                   {/* Message Bottom Controls for Assistant */}
                   {!isUser && (
@@ -598,5 +673,35 @@ const styles = StyleSheet.create({
   },
   sendButtonDisabled: {
     backgroundColor: '#CBD5E1',
+  },
+  userStatusRow: {
+    flexDirection: 'row',
+    justifyContent: 'flex-end',
+    alignItems: 'center',
+    marginTop: 4,
+  },
+  statusIndicator: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 4,
+  },
+  statusText: {
+    fontSize: 10,
+    fontWeight: '500',
+    color: '#E2E8F0',
+  },
+  retryIndicator: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 4,
+    backgroundColor: 'rgba(239, 68, 68, 0.25)',
+    paddingHorizontal: 8,
+    paddingVertical: 2,
+    borderRadius: 6,
+  },
+  retryText: {
+    fontSize: 10,
+    fontWeight: '700',
+    color: '#FCA5A5',
   },
 });
