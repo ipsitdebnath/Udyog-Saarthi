@@ -1,11 +1,17 @@
 import React, { useEffect } from 'react';
-import { AppState } from 'react-native';
+import { AppState, LogBox } from 'react-native';
 import { Stack, useRouter } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import * as Notifications from 'expo-notifications';
 import { AuthProvider } from '../src/context/AuthContext';
 import { AccessibilityProvider } from '../src/context/AccessibilityContext';
 import AccessibilityToolbar from '../src/components/common/AccessibilityToolbar';
+
+// Suppress benign Expo Go development advisories for push tokens
+LogBox.ignoreLogs([
+  'expo-notifications: Android Push notifications',
+  '`expo-notifications` functionality is not fully supported in Expo Go',
+]);
 
 export default function RootLayout() {
   const router = useRouter();
@@ -21,17 +27,22 @@ export default function RootLayout() {
     });
 
     // 2. Notification Deep-Linking: handles notification taps outside active screen (Criterion 6)
-    const notifSub = Notifications.addNotificationResponseReceivedListener((response) => {
-      const actionRoute = response.notification?.request?.content?.data?.action_route;
-      if (actionRoute) {
-        console.log(`[Notifications] Deep-linking to action route: ${actionRoute}`);
-        router.push(actionRoute);
-      }
-    });
+    let notifSub = null;
+    try {
+      notifSub = Notifications.addNotificationResponseReceivedListener((response) => {
+        const actionRoute = response?.notification?.request?.content?.data?.action_route;
+        if (actionRoute) {
+          console.log(`[Notifications] Deep-linking to action route: ${actionRoute}`);
+          router.push(actionRoute);
+        }
+      });
+    } catch (e) {
+      // Graceful fallback for non-native environments
+    }
 
     return () => {
-      subscription.remove();
-      notifSub.remove();
+      subscription?.remove?.();
+      notifSub?.remove?.();
     };
   }, [router]);
 
