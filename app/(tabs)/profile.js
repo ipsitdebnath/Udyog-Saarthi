@@ -204,6 +204,17 @@ export default function ProfileScreen() {
           </>
         )}
 
+        {/* Administrator Console Button */}
+        <Button
+          title="Open Administrator Console"
+          size="md"
+          variant="secondary"
+          icon={<ShieldCheck size={18} color="#FFFFFF" />}
+          style={{ backgroundColor: '#1E3A8A', marginTop: Spacing.md }}
+          onPress={() => router.push('/admin')}
+          accessibilityLabel="Open administrator management console"
+        />
+
         {/* Sign Out Button */}
         <Button
           title="Sign Out"
@@ -211,7 +222,7 @@ export default function ProfileScreen() {
           variant="outline"
           icon={<LogOut size={18} color="#DC2626" />}
           textStyle={{ color: '#DC2626' }}
-          style={{ borderColor: '#FCA5A5', marginTop: Spacing.md }}
+          style={{ borderColor: '#FCA5A5', marginTop: Spacing.sm }}
           onPress={handleLogout}
           accessibilityLabel="Log out of application"
         />

@@ -37,7 +37,26 @@ async function authenticate(req, res, next) {
 
     // Development fallback authentication
     if (token.startsWith('mock-') || token === 'test-token') {
-      // Find first user or default candidate
+      // Allow persona selection via token or header
+      if (token === 'mock-admin-token' || token === 'admin-token') {
+        req.user = devStore.users.get('00000000-0000-0000-0000-000000000004');
+        return next();
+      }
+      if (token === 'mock-coach-token' || token === 'coach-token') {
+        req.user = devStore.users.get('00000000-0000-0000-0000-000000000002');
+        return next();
+      }
+      if (token === 'mock-guardian-token' || token === 'guardian-token') {
+        req.user = devStore.users.get('00000000-0000-0000-0000-000000000005');
+        return next();
+      }
+      const customUserId = req.headers['x-mock-user-id'];
+      if (customUserId && devStore.users.has(customUserId)) {
+        req.user = devStore.users.get(customUserId);
+        return next();
+      }
+
+      // Default candidate Aarav Sharma
       const defaultUser = devStore.users.get('00000000-0000-0000-0000-000000000001');
       req.user = defaultUser;
       return next();
