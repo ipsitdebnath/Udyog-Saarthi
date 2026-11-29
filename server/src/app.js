@@ -13,6 +13,7 @@ const coachingRoutes = require('./routes/coachingRoutes');
 const supportRoutes = require('./routes/supportRoutes');
 const adminRoutes = require('./routes/adminRoutes');
 const moderationRoutes = require('./routes/moderationRoutes');
+const analyticsRoutes = require('./routes/analyticsRoutes');
 const errorHandler = require('./middleware/errorHandler');
 const { isConfigured, supabase } = require('./config/database');
 
@@ -57,6 +58,7 @@ app.use('/api/coaching', coachingRoutes);
 app.use('/api/support', supportRoutes);
 app.use('/api/admin', adminRoutes);
 app.use('/api/moderation', moderationRoutes);
+app.use('/api/analytics', analyticsRoutes);
 
 // 404 Route handler
 app.use((req, res) => {
