@@ -7,7 +7,8 @@ const authenticate = require('../middleware/authenticate');
  * Saarthi Learning Routes
  */
 
-// GET /api/learning/resources - List learning lessons
+// GET /api/learning or /api/learning/resources - List learning lessons
+router.get('/', authenticate, learningController.getResources);
 router.get('/resources', authenticate, learningController.getResources);
 
 // GET /api/learning/progress - Overall completion metrics

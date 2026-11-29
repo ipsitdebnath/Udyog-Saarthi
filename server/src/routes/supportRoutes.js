@@ -9,6 +9,7 @@ const authenticate = require('../middleware/authenticate');
  */
 
 // 1. List user's accommodation requests
+router.get('/', authenticate, supportController.getSupportRequests);
 router.get('/requests', authenticate, supportController.getSupportRequests);
 
 // 2. Get single request detail
