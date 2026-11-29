@@ -244,6 +244,58 @@ const coachingService = {
       };
     }
   },
+
+  /**
+   * List candidates assigned to coach
+   * @returns {Promise<{success: boolean, data?: Array<object>, error?: string}>}
+   */
+  getCoachCandidates: async () => {
+    try {
+      const response = await api.get('/api/coaching/candidates');
+      if (response.data && response.data.success) {
+        return {
+          success: true,
+          data: response.data.data || [],
+        };
+      }
+      return {
+        success: false,
+        error: response.data?.error || 'Failed to fetch coach candidates',
+      };
+    } catch (err) {
+      console.warn('coachingService.getCoachCandidates error:', err.response?.data || err.message);
+      return {
+        success: false,
+        error: err.response?.data?.error || err.message || 'Error loading coach candidates',
+      };
+    }
+  },
+
+  /**
+   * Get ward progress overview for parent / guardian
+   * @returns {Promise<{success: boolean, data?: object, error?: string}>}
+   */
+  getWardProgress: async () => {
+    try {
+      const response = await api.get('/api/coaching/ward');
+      if (response.data && response.data.success) {
+        return {
+          success: true,
+          data: response.data.data,
+        };
+      }
+      return {
+        success: false,
+        error: response.data?.error || 'Failed to fetch ward progress',
+      };
+    } catch (err) {
+      console.warn('coachingService.getWardProgress error:', err.response?.data || err.message);
+      return {
+        success: false,
+        error: err.response?.data?.error || err.message || 'Error loading ward progress',
+      };
+    }
+  },
 };
 
 export default coachingService;

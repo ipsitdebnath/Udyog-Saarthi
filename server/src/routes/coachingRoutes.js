@@ -34,4 +34,10 @@ router.get('/sessions/:id', authenticate, coachingController.getCoachingSessionB
 // 9. Log new coaching session
 router.post('/sessions', authenticate, coachingController.createCoachingSession);
 
+// 10. List coach's assigned candidates
+router.get('/candidates', authenticate, coachingController.getCoachCandidates);
+
+// 11. Ward progress for parent / guardian
+router.get('/ward', authenticate, coachingController.getWardProgress);
+
 module.exports = router;

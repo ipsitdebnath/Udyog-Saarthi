@@ -112,6 +112,29 @@ export const AuthProvider = ({ children }) => {
     setUser(u);
   };
 
+  /**
+   * Switch active user persona for multi-role evaluation & testing
+   * @param {string} personaKey - 'candidate' | 'job_coach' | 'parent' | 'administrator'
+   */
+  const switchPersona = async (personaKey) => {
+    const persona = Config.DEMO_PERSONAS[personaKey];
+    if (!persona) return { success: false, error: 'Unknown persona' };
+
+    setLoading(true);
+    try {
+      await storage.setSecureItem(storage.KEYS.AUTH_TOKEN, persona.token);
+      await storage.setItem(storage.KEYS.USER_DATA, persona);
+      setUser(persona);
+      setSession({ access_token: persona.token, user: persona });
+      return { success: true, persona };
+    } catch (err) {
+      console.warn('switchPersona error:', err);
+      return { success: false, error: err.message };
+    } finally {
+      setLoading(false);
+    }
+  };
+
   const role =
     user?.user_metadata?.role ||
     user?.role ||
@@ -127,6 +150,7 @@ export const AuthProvider = ({ children }) => {
     register,
     logout,
     refreshUser,
+    switchPersona,
   };
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;

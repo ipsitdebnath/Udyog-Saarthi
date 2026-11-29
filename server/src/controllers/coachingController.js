@@ -346,7 +346,12 @@ const coachingController = {
         status = 'completed',
       } = req.body;
 
-      if (!sessionType) {
+      const effectiveSessionType = sessionType || req.body.session_type;
+      const effectiveTopics = topicsCovered || req.body.topics_covered;
+      const effectiveNotes = coachNotes || req.body.coach_notes;
+      const effectiveDuration = durationMinutes || req.body.duration_minutes || 45;
+
+      if (!effectiveSessionType) {
         return res.status(400).json({ success: false, error: 'Session type is required.' });
       }
 
@@ -368,20 +373,21 @@ const coachingController = {
 
       const newSession = {
         id,
-        user_id: userId,
+        user_id: req.body.candidate_id || userId,
+        candidate_id: req.body.candidate_id || userId,
         coach_id: assignedCoachId || '00000000-0000-0000-0000-000000000002',
         coach_name: coachName,
         request_id: requestId || null,
-        session_date: sessionDate || new Date().toISOString().slice(0, 10),
+        session_date: sessionDate || req.body.session_date || new Date().toISOString().slice(0, 10),
         session_time: sessionTime || '11:00 AM',
-        session_type: sessionType,
+        session_type: effectiveSessionType,
         status,
-        topics_covered: topicsCovered || '',
+        topics_covered: effectiveTopics || '',
         skills_practised: Array.isArray(skillsPractised) ? skillsPractised : [],
-        coach_notes: coachNotes || '',
+        coach_notes: effectiveNotes || '',
         candidate_feedback: candidateFeedback || '',
         next_steps: nextSteps || '',
-        duration_minutes: durationMinutes ? Number(durationMinutes) : 45,
+        duration_minutes: effectiveDuration,
         created_at: now,
       };
 
@@ -499,6 +505,131 @@ const coachingController = {
           nextSteps: pendingNextSteps,
           milestones,
           recentSessions: sessions.slice(0, 5),
+        },
+      });
+    } catch (err) {
+      next(err);
+    }
+  },
+
+  /**
+   * GET /api/coaching/candidates
+   * List candidates assigned to the logged-in coach (or all if admin)
+   */
+  async getCoachCandidates(req, res, next) {
+    try {
+      const coachId = req.user.id;
+      const isAdmin = req.user.role === 'administrator';
+
+      const assignments = Array.from(devStore.coachAssignments.values()).filter(
+        (ca) => (isAdmin || ca.coach_id === coachId) && ca.is_active
+      );
+
+      const assignedCandidateIds = new Set(assignments.map((a) => a.candidate_id));
+
+      // Ensure demo candidates are populated
+      if (assignedCandidateIds.size === 0) {
+        assignedCandidateIds.add('00000000-0000-0000-0000-000000000001');
+        assignedCandidateIds.add('00000000-0000-0000-0000-000000000007');
+      }
+
+      const candidateList = [];
+      const allJobApps = devStore.jobApplications ? Array.from(devStore.jobApplications.values()) : [];
+      const allSessions = devStore.coachingSessions ? Array.from(devStore.coachingSessions.values()) : [];
+
+      for (const cid of assignedCandidateIds) {
+        const u = devStore.users?.get(cid);
+        const cp = devStore.candidateProfiles?.get(cid);
+        const apps = allJobApps.filter((a) => a.user_id === cid);
+        const sessions = allSessions.filter((s) => s.candidate_id === cid);
+
+        if (u) {
+          candidateList.push({
+            id: u.id,
+            full_name: u.full_name,
+            email: u.email,
+            phone: u.phone,
+            education: cp?.education || 'Higher Secondary',
+            skills: cp?.skills || 'Typing, Office Computers',
+            preferred_sector: cp?.preferred_sector || 'Government',
+            totalApplications: apps.length,
+            completedSessions: sessions.filter((s) => s.status === 'completed').length,
+            nextSession: sessions.find((s) => s.status === 'scheduled')?.session_date || null,
+          });
+        }
+      }
+
+      return res.json({
+        success: true,
+        data: candidateList,
+      });
+    } catch (err) {
+      next(err);
+    }
+  },
+
+  /**
+   * GET /api/coaching/ward
+   * Ward progress view for authorized parent/guardian (Smt. Sunita Sharma)
+   * Withholds sensitive diagnosis/medical certificates per RPwD Act privacy guidelines.
+   */
+  async getWardProgress(req, res, next) {
+    try {
+      // By default the ward is Aarav Sharma
+      const wardId = '00000000-0000-0000-0000-000000000001';
+      const ward = devStore.users?.get(wardId);
+      const profile = devStore.candidateProfiles?.get(wardId);
+      const allJobApps = devStore.jobApplications ? Array.from(devStore.jobApplications.values()) : [];
+      const apps = allJobApps.filter((a) => a.user_id === wardId);
+      const coach = devStore.users?.get('00000000-0000-0000-0000-000000000002');
+      const sessions = devStore.coachingSessions
+        ? Array.from(devStore.coachingSessions.values()).filter((s) => s.candidate_id === wardId)
+        : [];
+      const supportRequests = devStore.workplaceSupportRequests
+        ? Array.from(devStore.workplaceSupportRequests.values()).filter((w) => w.user_id === wardId)
+        : [];
+
+      return res.json({
+        success: true,
+        data: {
+          ward: {
+            id: wardId,
+            full_name: ward?.full_name || 'Aarav Sharma',
+            education: profile?.education || 'Higher Secondary (12th Pass)',
+            skills: profile?.skills || 'Data Entry, Document Scanning, Digital Archiving',
+            career_interests: profile?.career_interests || 'Junior Assistant, Office Support',
+            preferred_sector: profile?.preferred_sector || 'Government / Public Sector (PSU)',
+          },
+          privacyNotice: 'Under RPwD Act 2016 guidelines, medical diagnosis and UDID registration details are kept confidential. Guardians have access to exam schedules, application progress, and vocational coaching updates.',
+          coach: coach ? {
+            name: coach.full_name,
+            title: 'Senior Vocational Rehabilitation Consultant',
+            institution: 'NIEPMD, Ministry of Social Justice and Empowerment',
+            email: coach.email,
+            phone: coach.phone,
+          } : null,
+          applications: apps.map((a) => ({
+            id: a.id,
+            job_title: a.job_title,
+            employer_name: a.employer_name,
+            status: a.status,
+            applied_at: a.applied_at,
+          })),
+          recentCoachingSessions: sessions.map((s) => ({
+            id: s.id,
+            session_date: s.session_date,
+            session_type: s.session_type,
+            status: s.status,
+            topics_covered: s.topics_covered,
+            coach_notes: s.coach_notes,
+          })),
+          supportAccommodations: supportRequests.map((sr) => ({
+            id: sr.id,
+            title: sr.title,
+            category: sr.category,
+            status: sr.status,
+            resolution_notes: sr.resolution_notes,
+          })),
         },
       });
     } catch (err) {

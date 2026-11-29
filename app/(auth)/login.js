@@ -17,11 +17,12 @@ import Button from '../../src/components/common/Button';
 import Input from '../../src/components/common/Input';
 import Header from '../../src/components/common/Header';
 import { useAuth } from '../../src/context/AuthContext';
+import { Config } from '../../src/constants/Config';
 
 export default function LoginScreen() {
   const router = useRouter();
   const theme = Colors.light;
-  const { login } = useAuth();
+  const { login, switchPersona } = useAuth();
 
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -156,6 +157,65 @@ export default function LoginScreen() {
               <Text style={styles.registerLinkText}> Register Now</Text>
             </TouchableOpacity>
           </View>
+
+          {/* 1-Tap Multi-Role Demo Evaluator Bar */}
+          <View style={styles.demoSection}>
+            <View style={styles.demoDividerRow}>
+              <View style={styles.demoDividerLine} />
+              <Text style={styles.demoDividerText}>OR INSTANT DEMO EVALUATION</Text>
+              <View style={styles.demoDividerLine} />
+            </View>
+
+            <Text style={styles.demoSub}>
+              Select any verified persona to test the multi-role platform immediately:
+            </Text>
+
+            <View style={styles.demoGrid}>
+              <TouchableOpacity
+                style={[styles.demoBtn, { borderColor: '#2563EB', backgroundColor: '#EFF6FF' }]}
+                onPress={async () => {
+                  await switchPersona('candidate');
+                  router.replace('/(tabs)');
+                }}
+              >
+                <Text style={[styles.demoBtnRole, { color: '#1D4ED8' }]}>👤 Candidate</Text>
+                <Text style={styles.demoBtnName}>Aarav Sharma</Text>
+              </TouchableOpacity>
+
+              <TouchableOpacity
+                style={[styles.demoBtn, { borderColor: '#7C3AED', backgroundColor: '#F5F3FF' }]}
+                onPress={async () => {
+                  await switchPersona('job_coach');
+                  router.replace('/coach');
+                }}
+              >
+                <Text style={[styles.demoBtnRole, { color: '#6D28D9' }]}>🎖️ Job Coach</Text>
+                <Text style={styles.demoBtnName}>Dr. Sundaram Rao</Text>
+              </TouchableOpacity>
+
+              <TouchableOpacity
+                style={[styles.demoBtn, { borderColor: '#059669', backgroundColor: '#ECFDF5' }]}
+                onPress={async () => {
+                  await switchPersona('parent');
+                  router.replace('/guardian');
+                }}
+              >
+                <Text style={[styles.demoBtnRole, { color: '#047857' }]}>🤝 Parent/Guardian</Text>
+                <Text style={styles.demoBtnName}>Smt. Sunita Sharma</Text>
+              </TouchableOpacity>
+
+              <TouchableOpacity
+                style={[styles.demoBtn, { borderColor: '#1E3A8A', backgroundColor: '#EBF3FF' }]}
+                onPress={async () => {
+                  await switchPersona('administrator');
+                  router.replace('/admin');
+                }}
+              >
+                <Text style={[styles.demoBtnRole, { color: '#1E3A8A' }]}>🛡️ Administrator</Text>
+                <Text style={styles.demoBtnName}>Shri Rajesh Verma</Text>
+              </TouchableOpacity>
+            </View>
+          </View>
         </ScrollView>
       </KeyboardAvoidingView>
     </SafeAreaView>
@@ -240,5 +300,55 @@ const styles = StyleSheet.create({
     color: '#2457A6',
     fontSize: 14,
     fontWeight: '700',
+  },
+  demoSection: {
+    marginTop: Spacing.xl,
+    paddingTop: Spacing.sm,
+  },
+  demoDividerRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    marginBottom: Spacing.sm,
+  },
+  demoDividerLine: {
+    flex: 1,
+    height: 1,
+    backgroundColor: '#CBD5E1',
+  },
+  demoDividerText: {
+    marginHorizontal: Spacing.sm,
+    fontSize: 10,
+    fontWeight: '700',
+    color: '#64748B',
+    letterSpacing: 0.5,
+  },
+  demoSub: {
+    fontSize: 12,
+    color: '#5A6882',
+    textAlign: 'center',
+    marginBottom: Spacing.md,
+  },
+  demoGrid: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    gap: Spacing.sm,
+  },
+  demoBtn: {
+    flex: 1,
+    minWidth: '46%',
+    padding: Spacing.sm,
+    borderRadius: BorderRadius.md,
+    borderWidth: 1,
+    alignItems: 'center',
+  },
+  demoBtnRole: {
+    fontSize: 12,
+    fontWeight: '700',
+    marginBottom: 2,
+  },
+  demoBtnName: {
+    fontSize: 11,
+    color: '#172033',
+    fontWeight: '500',
   },
 });
