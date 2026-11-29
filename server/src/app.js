@@ -16,13 +16,19 @@ const moderationRoutes = require('./routes/moderationRoutes');
 const analyticsRoutes = require('./routes/analyticsRoutes');
 const notificationRoutes = require('./routes/notificationRoutes');
 const errorHandler = require('./middleware/errorHandler');
+const { securityHeaders, rateLimiter } = require('./middleware/security');
 const { isConfigured, supabase } = require('./config/database');
 
 const app = express();
 
-// Middleware
+// Security and Hardening Middleware
+app.use(securityHeaders);
 app.use(cors());
-app.use(express.json());
+app.use(express.json({ limit: '5mb' }));
+
+// Apply rate limiting to sensitive endpoints
+app.use('/api/auth', rateLimiter({ max: 50, windowMs: 60 * 1000, message: 'Too many login attempts. Please wait 1 minute.' }));
+app.use('/api/ai', rateLimiter({ max: 30, windowMs: 60 * 1000, message: 'AI rate limit exceeded. Please wait a moment.' }));
 
 // Request logger
 app.use((req, res, next) => {

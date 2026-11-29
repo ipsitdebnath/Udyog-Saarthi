@@ -14,13 +14,15 @@
       "backgroundColor": "#2457A6"
     },
     "ios": {
-      "supportsTablet": true
+      "supportsTablet": true,
+      "bundleIdentifier": "in.gov.niepmd.udyogsaarthi"
     },
     "android": {
       "adaptiveIcon": {
         "foregroundImage": "./assets/images/adaptive-icon.png",
         "backgroundColor": "#2457A6"
-      }
+      },
+      "package": "in.gov.niepmd.udyogsaarthi"
     },
     "web": {
       "bundler": "metro",
